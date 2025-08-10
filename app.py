@@ -44,23 +44,23 @@ def chat():
         if 'user_age' not in session:
             session['user_age'] = None
         
-        # Check if we need to get the user's age (like in your original code)
+        # Check if we need to get the user's age and problem (improved from your original code)
         if session.get('user_age') is None and not any(word in user_message.lower() for word in ['age', 'years', 'old']):
-            # For web interface, we'll ask for age in a conversational way
+            # For web interface, we'll ask for age and problem together
             if len(session['chat_history']) == 0:
-                response = "Hello! To provide you with the most helpful advice, could you please tell me your age? This will help me give you more personalized guidance for your women's health questions."
+                response = "Hello! I'm here to help with women's health questions. To give you the most personalized advice, could you please tell me your age and what specific health concern or question you have? For example: 'I'm 25 and have irregular periods' or 'I'm 30 and wondering about pregnancy symptoms'."
                 
                 session['chat_history'].append({
                     'user': user_message,
                     'bot': response,
-                    'category': 'age_request',
+                    'category': 'age_and_problem_request',
                     'timestamp': datetime.now().isoformat()
                 })
                 session.modified = True
                 
                 return jsonify({
                     'response': response,
-                    'category': 'age_request',
+                    'category': 'age_and_problem_request',
                     'disclaimer': False,
                     'status': 'success'
                 })
