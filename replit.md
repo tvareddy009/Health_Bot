@@ -11,13 +11,13 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### Frontend Architecture
-- **Modern UI Design**: Glass-morphism design with gradient backgrounds and floating elements
-- **Web Interface**: HTML templates with Bootstrap for responsive design enhanced with custom modern styling
-- **Typography**: Poppins font family for modern, clean typography
+- **Simple Clean Design**: Minimalist interface with clean Bootstrap components
+- **Web Interface**: HTML templates with Bootstrap for responsive design with minimal custom styling
+- **Typography**: System fonts for clean, readable text
 - **JavaScript**: Vanilla JavaScript for chat functionality, real-time messaging, and DOM manipulation
-- **Styling**: Bootstrap with comprehensive custom CSS featuring glass-morphism effects, gradients, and animations
-- **Interactive Elements**: Topic quick-access cards, modern message bubbles, and enhanced loading animations
-- **Real-time Chat**: AJAX-based communication with modern loading overlay and enhanced user feedback
+- **Styling**: Bootstrap-first approach with simple custom CSS for basic enhancements
+- **Interactive Elements**: Simple message bubbles and standard loading indicators
+- **Real-time Chat**: AJAX-based communication with simple loading feedback
 
 ### Backend Architecture
 - **Framework**: Flask web framework for Python

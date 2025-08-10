@@ -11,147 +11,80 @@
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body class="modern-gradient">
-    <!-- Floating Header -->
-    <header class="floating-header">
-        <div class="container">
-            <div class="d-flex align-items-center justify-content-between">
-                <div class="brand-section">
-                    <div class="brand-icon">
-                        <i class="fas fa-heartbeat"></i>
-                    </div>
-                    <div class="brand-text">
-                        <h1 class="brand-title">Women's Health Assistant</h1>
-                        <p class="brand-subtitle">Your trusted health companion</p>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <button class="btn btn-outline-light btn-sm rounded-pill" onclick="clearChat()">
-                        <i class="fas fa-refresh me-1"></i>
-                        New Chat
-                    </button>
-                </div>
-            </div>
+<body>
+    <div class="container mt-4">
+        <!-- Simple Header -->
+        <div class="text-center mb-4">
+            <h1><i class="fas fa-heartbeat text-danger me-2"></i>Women's Health Assistant</h1>
+            <p class="text-muted">Educational information for women's health topics</p>
         </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <!-- Health Topics Quick Access -->
-            <div class="topics-section mb-4">
-                <div class="row g-3">
-                    <div class="col-6 col-md-3">
-                        <div class="topic-card" onclick="quickTopic('menstrual health')">
-                            <i class="fas fa-calendar-alt"></i>
-                            <span>Menstrual Health</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="topic-card" onclick="quickTopic('pregnancy')">
-                            <i class="fas fa-baby"></i>
-                            <span>Pregnancy</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="topic-card" onclick="quickTopic('reproductive health')">
-                            <i class="fas fa-user-nurse"></i>
-                            <span>Reproductive Health</span>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="topic-card" onclick="quickTopic('wellness')">
-                            <i class="fas fa-leaf"></i>
-                            <span>Wellness</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chat Interface -->
-            <div class="chat-container">
-                <!-- Chat Messages -->
-                <div id="chatMessages" class="chat-messages">
-                    <!-- Welcome Message -->
-                    <div class="message-wrapper bot">
-                        <div class="message-avatar">
-                            <i class="fas fa-robot"></i>
-                        </div>
-                        <div class="message-bubble">
-                            <div class="message-header">
-                                <span class="sender-name">Health Assistant</span>
-                                <span class="message-time" id="welcomeTime"></span>
-                            </div>
-                            <div class="message-content">
-                                <div class="welcome-content">
-                                    <h4>Welcome! 👋</h4>
-                                    <p>I'm here to provide educational information about women's health topics. You can ask me about:</p>
-                                    
-                                    <div class="topic-pills">
-                                        <span class="topic-pill">Menstrual Health</span>
-                                        <span class="topic-pill">Pregnancy & Fertility</span>
-                                        <span class="topic-pill">Reproductive Health</span>
-                                        <span class="topic-pill">Contraception</span>
-                                        <span class="topic-pill">Breast Health</span>
-                                        <span class="topic-pill">Menopause</span>
-                                        <span class="topic-pill">General Wellness</span>
-                                    </div>
-                                    
-                                    <div class="disclaimer-box">
-                                        <i class="fas fa-info-circle"></i>
-                                        <span>Educational information only - Always consult healthcare professionals for medical advice</span>
+        <!-- Chat Container -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <!-- Chat Messages -->
+                    <div class="card-body" id="chatMessages" style="height: 400px; overflow-y: auto;">
+                        <!-- Welcome Message -->
+                        <div class="mb-3">
+                            <div class="d-flex">
+                                <div class="bg-light rounded p-3 me-2">
+                                    <i class="fas fa-robot text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="bg-light rounded p-3">
+                                        <strong>Health Assistant</strong>
+                                        <p class="mb-1">Hello! I can help with women's health questions about menstrual health, pregnancy, reproductive health, and general wellness.</p>
+                                        <small class="text-muted">Remember: This is educational information only. Always consult healthcare professionals for medical advice.</small>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- Input Area -->
+                    <div class="card-footer">
+                        <form id="chatForm" onsubmit="sendMessage(event)">
+                            <div class="input-group">
+                                <input 
+                                    type="text" 
+                                    id="messageInput" 
+                                    class="form-control" 
+                                    placeholder="Ask about women's health..."
+                                    maxlength="500"
+                                    required
+                                >
+                                <button 
+                                    type="submit" 
+                                    id="sendButton" 
+                                    class="btn btn-primary"
+                                >
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-
-                <!-- Input Area -->
-                <div class="chat-input-area">
-                    <form id="chatForm" onsubmit="sendMessage(event)">
-                        <div class="input-wrapper">
-                            <input 
-                                type="text" 
-                                id="messageInput" 
-                                class="message-input" 
-                                placeholder="Ask me anything about women's health..."
-                                maxlength="500"
-                                required
-                            >
-                            <button 
-                                type="submit" 
-                                id="sendButton" 
-                                class="send-button"
-                            >
-                                <i class="fas fa-paper-plane"></i>
-                            </button>
-                        </div>
-                        <div class="input-hint">
-                            <i class="fas fa-lightbulb"></i>
-                            <span>Try asking: "Tell me about menstrual cramps" or "What are early pregnancy signs?"</span>
-                        </div>
-                    </form>
+                
+                <div class="text-center mt-3">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="clearChat()">
+                        <i class="fas fa-trash me-1"></i> Clear Chat
+                    </button>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
-    <!-- Loading Animation -->
-    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
-        <div class="loading-content">
-            <div class="typing-indicator">
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
+    <!-- Simple Loading -->
+    <div id="loadingOverlay" class="d-none">
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
             </div>
-            <p>Thinking...</p>
+            <p class="mt-2">Thinking...</p>
         </div>
     </div>
 
@@ -160,17 +93,5 @@
     
     <!-- Custom JavaScript -->
     <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
-    
-    <script>
-        // Initialize welcome time
-        document.getElementById('welcomeTime').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        
-        // Quick topic function
-        function quickTopic(topic) {
-            const input = document.getElementById('messageInput');
-            input.value = `Tell me about ${topic}`;
-            input.focus();
-        }
-    </script>
 </body>
 </html>
