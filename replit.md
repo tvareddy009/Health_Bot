@@ -21,10 +21,12 @@ Preferred communication style: Simple, everyday language.
 
 ### Backend Architecture
 - **Framework**: Flask web framework for Python
-- **Session Management**: Flask sessions for storing chat history and user state
-- **Chatbot Engine**: Custom rule-based pattern matching system in `chatbot.py`
-- **Response Logic**: Pattern matching against predefined keywords and health topics
-- **API Design**: RESTful endpoints for chat functionality
+- **Session Management**: Flask sessions for storing chat history, user state, and user age
+- **Chatbot Engine**: User's original LangChain implementation with OpenAI GPT-4 integration
+- **AI Model**: OpenAI GPT-4 via LangChain for conversational AI responses
+- **Intent Classification**: Rule-based pattern matching for Period/Pregnancy/Menopause/General Health
+- **Memory**: Conversation history tracking exactly like the original command-line implementation
+- **API Design**: RESTful endpoints for chat functionality with OpenAI integration
 
 ### Data Storage
 - **Session Storage**: Flask sessions store chat history temporarily
@@ -46,6 +48,10 @@ Preferred communication style: Simple, everyday language.
 
 ### Python Libraries
 - **Flask**: Web application framework
+- **LangChain**: Framework for building AI applications with LLMs
+- **LangChain-OpenAI**: OpenAI integration for LangChain
+- **OpenAI**: Python client for OpenAI API
+- **spaCy**: Natural language processing library with en_core_web_sm model
 - **Logging**: Built-in Python logging for debugging and monitoring
 
 ### Frontend Libraries
@@ -55,8 +61,8 @@ Preferred communication style: Simple, everyday language.
 
 ### Development Tools
 - **Replit Environment**: Cloud-based development platform
-- **Session Secret**: Environment variable for secure session management
+- **Environment Variables**: SESSION_SECRET and OPENAI_API_KEY for secure operations
 
 ### Third-party Services
+- **OpenAI GPT-4**: Advanced language model for generating health advice responses
 - **CDN Resources**: Bootstrap and Font Awesome served via CDN
-- **No External APIs**: Currently operates independently without external health APIs or databases

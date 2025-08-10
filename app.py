@@ -26,7 +26,7 @@ def index():
 
 @app.route('/chat', methods=['POST'])
 def chat():
-    """Handle chat messages"""
+    """Handle chat messages using your original LangChain implementation"""
     try:
         data = request.get_json()
         user_message = data.get('message', '').strip()
@@ -37,37 +37,82 @@ def chat():
                 'status': 'error'
             }), 400
         
-        # Get response from chatbot
-        bot_response = chatbot.get_response(user_message)
-        
-        # Store in session history
+        # Initialize session data
         if 'chat_history' not in session:
             session['chat_history'] = []
+            session['user_age'] = None
         
+        # Check if we need to get the user's age (like in your original code)
+        if session['user_age'] is None and not any(word in user_message.lower() for word in ['age', 'years', 'old']):
+            # For web interface, we'll ask for age in a conversational way
+            if len(session['chat_history']) == 0:
+                response = "Hello! To provide you with the most helpful advice, could you please tell me your age? This will help me give you more personalized guidance for your women's health questions."
+                
+                session['chat_history'].append({
+                    'user': user_message,
+                    'bot': response,
+                    'category': 'age_request',
+                    'timestamp': datetime.now().isoformat()
+                })
+                session.modified = True
+                
+                return jsonify({
+                    'response': response,
+                    'category': 'age_request',
+                    'disclaimer': False,
+                    'status': 'success'
+                })
+        
+        # Extract age if mentioned
+        if session['user_age'] is None:
+            import re
+            age_match = re.search(r'\b(\d{1,2})\b', user_message)
+            if age_match:
+                age = int(age_match.group(1))
+                if 10 <= age <= 100:  # Reasonable age range
+                    session['user_age'] = str(age)
+                    session.modified = True
+        
+        # Build chat history string (like in your original code)
+        chat_history_str = ""
+        for entry in session['chat_history']:
+            chat_history_str += f"You: {entry['user']}\n"
+            chat_history_str += f"AI Assistant: {entry['bot']}\n"
+        
+        # Get bot response using your original implementation
+        bot_response = chatbot.get_response(
+            user_question=user_message,
+            chat_history=chat_history_str,
+            user_age=session.get('user_age', '25')
+        )
+        
+        # Store in session history (like your original chat_history tracking)
         session['chat_history'].append({
             'user': user_message,
-            'bot': bot_response['message'],
-            'category': bot_response.get('category', 'general'),
+            'bot': bot_response['response'],
+            'category': bot_response.get('intent', 'general'),
             'timestamp': datetime.now().isoformat()
         })
         
-        # Keep only last 20 messages for performance
-        if len(session['chat_history']) > 20:
-            session['chat_history'] = session['chat_history'][-20:]
+        # Keep only last 10 conversations for performance
+        if len(session['chat_history']) > 10:
+            session['chat_history'] = session['chat_history'][-10:]
         
         session.modified = True
         
         return jsonify({
-            'response': bot_response['message'],
-            'category': bot_response.get('category', 'general'),
-            'disclaimer': bot_response.get('disclaimer', False),
+            'response': bot_response['response'],
+            'category': bot_response.get('intent', 'general'),
+            'disclaimer': True,
             'status': 'success'
         })
     
     except Exception as e:
         logging.error(f"Error in chat endpoint: {str(e)}")
         return jsonify({
-            'error': 'I apologize, but I encountered an error. Please try again.',
+            'response': "I apologize, but I'm experiencing technical difficulties. This might be due to the OpenAI API. Please ensure your API key is set up correctly and try again.",
+            'category': 'error',
+            'disclaimer': False,
             'status': 'error'
         }), 500
 
