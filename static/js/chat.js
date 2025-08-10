@@ -1,4 +1,4 @@
-// Women's Health Chatbot JavaScript
+// Modern Women's Health Chatbot JavaScript
 
 // Global variables
 let isProcessing = false;
@@ -6,6 +6,7 @@ const chatMessages = document.getElementById('chatMessages');
 const messageInput = document.getElementById('messageInput');
 const sendButton = document.getElementById('sendButton');
 const chatForm = document.getElementById('chatForm');
+const loadingOverlay = document.getElementById('loadingOverlay');
 
 // Initialize chat functionality
 document.addEventListener('DOMContentLoaded', function() {
@@ -22,6 +23,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Load chat history if available
     loadChatHistory();
+    
+    // Add smooth scrolling behavior
+    chatMessages.style.scrollBehavior = 'smooth';
 });
 
 // Send message function
@@ -45,10 +49,10 @@ async function sendMessage(event) {
     isProcessing = true;
     updateSendButton(true);
     
+    // Show modern loading overlay
+    showLoadingOverlay();
+    
     try {
-        // Show loading indicator
-        const loadingMessage = addLoadingMessage();
-        
         // Send request to server
         const response = await fetch('/chat', {
             method: 'POST',
@@ -57,9 +61,6 @@ async function sendMessage(event) {
             },
             body: JSON.stringify({ message: message })
         });
-        
-        // Remove loading message
-        removeLoadingMessage(loadingMessage);
         
         if (!response.ok) {
             const errorData = await response.json();
@@ -73,7 +74,6 @@ async function sendMessage(event) {
         
     } catch (error) {
         console.error('Error sending message:', error);
-        removeLoadingMessage();
         addMessage(
             'I apologize, but I encountered an error. Please try again. If the problem persists, please check your internet connection.',
             'bot',
@@ -81,47 +81,42 @@ async function sendMessage(event) {
             false
         );
     } finally {
+        hideLoadingOverlay();
         isProcessing = false;
         updateSendButton(false);
         messageInput.focus();
     }
 }
 
-// Add message to chat
+// Add message to chat with new modern structure
 function addMessage(content, sender, category = null, hasDisclaimer = false) {
-    const messageContainer = document.createElement('div');
-    messageContainer.className = `message-container ${sender}-message`;
+    const messageWrapper = document.createElement('div');
+    messageWrapper.className = `message-wrapper ${sender}`;
     
+    // Create avatar
+    const messageAvatar = document.createElement('div');
+    messageAvatar.className = 'message-avatar';
+    
+    const avatarIcon = document.createElement('i');
+    avatarIcon.className = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
+    messageAvatar.appendChild(avatarIcon);
+    
+    // Create message bubble
     const messageBubble = document.createElement('div');
     messageBubble.className = 'message-bubble';
     
     const messageHeader = document.createElement('div');
     messageHeader.className = 'message-header';
     
-    const icon = document.createElement('i');
-    icon.className = sender === 'user' ? 'fas fa-user text-light' : 'fas fa-robot text-primary';
-    
     const senderName = document.createElement('span');
-    senderName.className = 'message-sender';
+    senderName.className = 'sender-name';
     senderName.textContent = sender === 'user' ? 'You' : 'Health Assistant';
     
     const messageTime = document.createElement('span');
     messageTime.className = 'message-time';
     messageTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     
-    messageHeader.appendChild(icon);
     messageHeader.appendChild(senderName);
-    messageHeader.appendChild(messageTime);
-    
-    const messageContent = document.createElement('div');
-    messageContent.className = 'message-content';
-    
-    // Format message content (convert line breaks to HTML)
-    const formattedContent = content.replace(/\n/g, '<br>');
-    messageContent.innerHTML = formattedContent;
-    
-    messageBubble.appendChild(messageHeader);
-    messageBubble.appendChild(messageContent);
     
     // Add category badge for bot messages
     if (sender === 'bot' && category && category !== 'general' && category !== 'error') {
@@ -131,39 +126,42 @@ function addMessage(content, sender, category = null, hasDisclaimer = false) {
         messageHeader.appendChild(categoryBadge);
     }
     
-    messageContainer.appendChild(messageBubble);
-    chatMessages.appendChild(messageContainer);
+    messageHeader.appendChild(messageTime);
+    
+    const messageContent = document.createElement('div');
+    messageContent.className = 'message-content';
+    
+    // Format message content (convert line breaks to HTML and handle lists)
+    const formattedContent = content
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    
+    messageContent.innerHTML = formattedContent;
+    
+    messageBubble.appendChild(messageHeader);
+    messageBubble.appendChild(messageContent);
+    
+    messageWrapper.appendChild(messageAvatar);
+    messageWrapper.appendChild(messageBubble);
+    
+    chatMessages.appendChild(messageWrapper);
     
     // Scroll to bottom
     scrollToBottom();
 }
 
-// Add loading message
-function addLoadingMessage() {
-    const messageContainer = document.createElement('div');
-    messageContainer.className = 'message-container bot-message loading';
-    messageContainer.id = 'loadingMessage';
-    
-    const messageBubble = document.createElement('div');
-    messageBubble.className = 'message-bubble';
-    
-    const messageContent = document.createElement('div');
-    messageContent.className = 'message-content';
-    messageContent.innerHTML = '<i class="fas fa-typing text-primary"></i> Thinking...';
-    
-    messageBubble.appendChild(messageContent);
-    messageContainer.appendChild(messageBubble);
-    chatMessages.appendChild(messageContainer);
-    
-    scrollToBottom();
-    return messageContainer;
+// Show loading overlay
+function showLoadingOverlay() {
+    if (loadingOverlay) {
+        loadingOverlay.style.display = 'flex';
+    }
 }
 
-// Remove loading message
-function removeLoadingMessage(loadingMessage = null) {
-    const loading = loadingMessage || document.getElementById('loadingMessage');
-    if (loading) {
-        loading.remove();
+// Hide loading overlay
+function hideLoadingOverlay() {
+    if (loadingOverlay) {
+        loadingOverlay.style.display = 'none';
     }
 }
 
@@ -179,34 +177,57 @@ function updateSendButton(disabled) {
 
 // Scroll to bottom of chat
 function scrollToBottom() {
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    setTimeout(() => {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }, 100);
 }
 
-// Show error message
+// Show error message with modern styling
 function showError(message) {
-    const errorAlert = document.createElement('div');
-    errorAlert.className = 'alert alert-danger alert-dismissible fade show';
-    errorAlert.innerHTML = `
-        <i class="fas fa-exclamation-circle me-2"></i>
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    const errorWrapper = document.createElement('div');
+    errorWrapper.className = 'message-wrapper bot';
+    
+    const errorAvatar = document.createElement('div');
+    errorAvatar.className = 'message-avatar';
+    errorAvatar.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+    errorAvatar.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+    
+    const errorBubble = document.createElement('div');
+    errorBubble.className = 'message-bubble';
+    errorBubble.style.background = 'rgba(231, 76, 60, 0.1)';
+    errorBubble.style.border = '1px solid rgba(231, 76, 60, 0.2)';
+    errorBubble.style.color = '#e74c3c';
+    
+    const errorHeader = document.createElement('div');
+    errorHeader.className = 'message-header';
+    errorHeader.innerHTML = `
+        <span class="sender-name">System</span>
+        <span class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
     `;
     
-    // Insert after navbar
-    const navbar = document.querySelector('.navbar');
-    navbar.parentNode.insertBefore(errorAlert, navbar.nextSibling);
+    const errorContent = document.createElement('div');
+    errorContent.className = 'message-content';
+    errorContent.innerHTML = `<i class="fas fa-exclamation-circle me-2"></i>${message}`;
+    
+    errorBubble.appendChild(errorHeader);
+    errorBubble.appendChild(errorContent);
+    errorWrapper.appendChild(errorAvatar);
+    errorWrapper.appendChild(errorBubble);
+    
+    chatMessages.appendChild(errorWrapper);
+    scrollToBottom();
     
     // Auto-remove after 5 seconds
     setTimeout(() => {
-        if (errorAlert.parentNode) {
-            errorAlert.remove();
+        if (errorWrapper.parentNode) {
+            errorWrapper.remove();
         }
     }, 5000);
 }
 
 // Clear chat function
 async function clearChat() {
-    if (confirm('Are you sure you want to clear the chat history?')) {
+    if (confirm('Are you sure you want to start a new chat? This will clear your conversation history.')) {
         try {
             const response = await fetch('/clear_history', {
                 method: 'POST',
@@ -217,10 +238,13 @@ async function clearChat() {
             
             if (response.ok) {
                 // Clear chat messages except welcome message
-                const messages = chatMessages.querySelectorAll('.message-container:not(.bot-message:first-child)');
+                const messages = chatMessages.querySelectorAll('.message-wrapper:not(.bot:first-child)');
                 messages.forEach(message => message.remove());
                 
                 messageInput.focus();
+                
+                // Show success message
+                showSuccessMessage('Chat history cleared. How can I help you today?');
             } else {
                 showError('Failed to clear chat history.');
             }
@@ -229,6 +253,41 @@ async function clearChat() {
             showError('Error clearing chat history.');
         }
     }
+}
+
+// Show success message
+function showSuccessMessage(message) {
+    const successWrapper = document.createElement('div');
+    successWrapper.className = 'message-wrapper bot';
+    
+    const successAvatar = document.createElement('div');
+    successAvatar.className = 'message-avatar';
+    successAvatar.innerHTML = '<i class="fas fa-check-circle"></i>';
+    successAvatar.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+    
+    const successBubble = document.createElement('div');
+    successBubble.className = 'message-bubble';
+    successBubble.style.background = 'rgba(39, 174, 96, 0.1)';
+    successBubble.style.border = '1px solid rgba(39, 174, 96, 0.2)';
+    successBubble.style.color = '#27ae60';
+    
+    const successContent = document.createElement('div');
+    successContent.className = 'message-content';
+    successContent.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+    
+    successBubble.appendChild(successContent);
+    successWrapper.appendChild(successAvatar);
+    successWrapper.appendChild(successBubble);
+    
+    chatMessages.appendChild(successWrapper);
+    scrollToBottom();
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (successWrapper.parentNode) {
+            successWrapper.remove();
+        }
+    }, 3000);
 }
 
 // Load chat history
@@ -252,7 +311,7 @@ async function loadChatHistory() {
     }
 }
 
-// Handle Enter key in input
+// Enhanced input handling
 messageInput.addEventListener('keypress', function(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -262,3 +321,25 @@ messageInput.addEventListener('keypress', function(e) {
 
 // Handle form submission
 chatForm.addEventListener('submit', sendMessage);
+
+// Add input focus effects
+messageInput.addEventListener('focus', function() {
+    this.parentElement.style.boxShadow = '0 4px 20px rgba(102, 126, 234, 0.15)';
+});
+
+messageInput.addEventListener('blur', function() {
+    this.parentElement.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.08)';
+});
+
+// Smooth animations for topic cards
+document.addEventListener('DOMContentLoaded', function() {
+    const topicCards = document.querySelectorAll('.topic-card');
+    topicCards.forEach(card => {
+        card.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'translateY(-5px)';
+            }, 150);
+        });
+    });
+});
