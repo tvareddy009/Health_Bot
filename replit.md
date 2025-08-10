@@ -6,18 +6,20 @@ This is a Flask-based web application that provides a women's health educational
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- **Communication style**: Simple, everyday language
+- **UI Design**: Modern, attractive interface (user feedback: previous simple design was "worstttt")
+- **Functionality**: Ask for both age and health problem in single message for efficiency
 
 ## System Architecture
 
 ### Frontend Architecture
-- **Simple Clean Design**: Minimalist interface with clean Bootstrap components
-- **Web Interface**: HTML templates with Bootstrap for responsive design with minimal custom styling
-- **Typography**: System fonts for clean, readable text
-- **JavaScript**: Vanilla JavaScript for chat functionality, real-time messaging, and DOM manipulation
-- **Styling**: Bootstrap-first approach with simple custom CSS for basic enhancements
-- **Interactive Elements**: Simple message bubbles and standard loading indicators
-- **Real-time Chat**: AJAX-based communication with simple loading feedback
+- **Modern UI Design**: Glass-morphism design with gradient backgrounds and professional healthcare aesthetic
+- **Web Interface**: HTML templates with Bootstrap dark theme and extensive custom styling for modern look
+- **Typography**: Inter font family for modern, clean readability
+- **JavaScript**: Vanilla JavaScript for chat functionality, smooth animations, and interactive elements
+- **Styling**: Custom CSS with gradient backgrounds, glass effects, smooth transitions, and modern components
+- **Interactive Elements**: Animated message bubbles, clickable example prompts, loading overlays with spinners
+- **Real-time Chat**: AJAX-based communication with professional loading animations and user feedback
 
 ### Backend Architecture
 - **Framework**: Flask web framework for Python
