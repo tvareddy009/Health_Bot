@@ -1,0 +1,189 @@
+/* Custom styles for Women's Health Chatbot */
+
+html, body {
+    height: 100%;
+}
+
+.container-fluid {
+    min-height: 100vh;
+}
+
+/* Chat Messages Styling */
+#chatMessages {
+    max-height: 500px;
+    min-height: 400px;
+}
+
+.message-container {
+    margin-bottom: 1rem;
+}
+
+.message-bubble {
+    max-width: 80%;
+    padding: 1rem;
+    border-radius: 1rem;
+    position: relative;
+}
+
+.bot-message .message-bubble {
+    background: var(--bs-light);
+    border: 1px solid var(--bs-border-color);
+    margin-right: auto;
+}
+
+.user-message .message-bubble {
+    background: var(--bs-primary);
+    color: white;
+    margin-left: auto;
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.message-sender {
+    font-weight: bold;
+    margin-left: 0.5rem;
+    margin-right: auto;
+}
+
+.message-time {
+    color: var(--bs-secondary);
+    font-size: 0.75rem;
+}
+
+.user-message .message-time {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.message-content {
+    line-height: 1.5;
+}
+
+.message-content ul {
+    margin: 0.5rem 0;
+    padding-left: 1.5rem;
+}
+
+.message-content li {
+    margin-bottom: 0.25rem;
+}
+
+/* Disclaimer styling */
+.disclaimer-text {
+    background: var(--bs-warning);
+    color: var(--bs-dark);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    border-left: 4px solid var(--bs-warning);
+}
+
+/* Input area styling */
+.input-group {
+    border-radius: 0.5rem;
+}
+
+#messageInput {
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+
+#sendButton {
+    border-radius: 0 0.5rem 0.5rem 0;
+    min-width: 60px;
+}
+
+/* Scrollbar styling for webkit browsers */
+#chatMessages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chatMessages::-webkit-scrollbar-track {
+    background: var(--bs-light);
+    border-radius: 3px;
+}
+
+#chatMessages::-webkit-scrollbar-thumb {
+    background: var(--bs-secondary);
+    border-radius: 3px;
+}
+
+#chatMessages::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-dark);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .message-bubble {
+        max-width: 95%;
+    }
+    
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    #chatMessages {
+        min-height: 300px;
+        max-height: 400px;
+    }
+}
+
+/* Animation for new messages */
+.message-container {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Loading state */
+.sending .message-content::after {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 8px;
+    border: 2px solid var(--bs-primary);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Health topic badges */
+.health-topic-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--bs-info);
+    color: white;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    margin: 0.25rem 0.25rem 0.25rem 0;
+}
+
+/* Error message styling */
+.error-message {
+    background: var(--bs-danger);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    margin-top: 0.5rem;
+}
