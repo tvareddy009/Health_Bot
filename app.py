@@ -21,6 +21,7 @@ def index():
     if 'chat_history' not in session:
         session['chat_history'] = []
         session['session_start'] = datetime.now().isoformat()
+        session['user_age'] = None
     
     return render_template('index.html')
 
@@ -40,10 +41,11 @@ def chat():
         # Initialize session data
         if 'chat_history' not in session:
             session['chat_history'] = []
+        if 'user_age' not in session:
             session['user_age'] = None
         
         # Check if we need to get the user's age (like in your original code)
-        if session['user_age'] is None and not any(word in user_message.lower() for word in ['age', 'years', 'old']):
+        if session.get('user_age') is None and not any(word in user_message.lower() for word in ['age', 'years', 'old']):
             # For web interface, we'll ask for age in a conversational way
             if len(session['chat_history']) == 0:
                 response = "Hello! To provide you with the most helpful advice, could you please tell me your age? This will help me give you more personalized guidance for your women's health questions."
@@ -64,7 +66,7 @@ def chat():
                 })
         
         # Extract age if mentioned
-        if session['user_age'] is None:
+        if session.get('user_age') is None:
             import re
             age_match = re.search(r'\b(\d{1,2})\b', user_message)
             if age_match:
@@ -120,6 +122,7 @@ def chat():
 def clear_history():
     """Clear chat history"""
     session['chat_history'] = []
+    session['user_age'] = None
     session.modified = True
     return jsonify({'status': 'success', 'message': 'Chat history cleared'})
 
