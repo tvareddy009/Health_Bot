@@ -11,8 +11,14 @@ logging.basicConfig(level=logging.DEBUG)
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "womens_health_chatbot_secret_key_2024")
 
-# Initialize the chatbot
-chatbot = WomensHealthChatbot()
+# Global dictionary to store chatbot instances per session
+chatbot_instances = {}
+
+def get_or_create_chatbot(session_id):
+    """Get or create a chatbot instance for the session"""
+    if session_id not in chatbot_instances:
+        chatbot_instances[session_id] = WomensHealthChatbot()
+    return chatbot_instances[session_id]
 
 @app.route('/')
 def index():
@@ -43,52 +49,23 @@ def chat():
             session['chat_history'] = []
         if 'user_age' not in session:
             session['user_age'] = None
+        if 'session_id' not in session:
+            session['session_id'] = os.urandom(16).hex()
         
-        # Check if we need to get the user's age and problem (improved from your original code)
-        if session.get('user_age') is None and not any(word in user_message.lower() for word in ['age', 'years', 'old']):
-            # For web interface, we'll ask for age and problem together
-            if len(session['chat_history']) == 0:
-                response = "Hello! I'm here to help with women's health questions. To give you the most personalized advice, could you please tell me your age and what specific health concern or question you have? For example: 'I'm 25 and have irregular periods' or 'I'm 30 and wondering about pregnancy symptoms'."
-                
-                session['chat_history'].append({
-                    'user': user_message,
-                    'bot': response,
-                    'category': 'age_and_problem_request',
-                    'timestamp': datetime.now().isoformat()
-                })
-                session.modified = True
-                
-                return jsonify({
-                    'response': response,
-                    'category': 'age_and_problem_request',
-                    'disclaimer': False,
-                    'status': 'success'
-                })
+        # Get or create chatbot instance for this session
+        user_chatbot = get_or_create_chatbot(session['session_id'])
         
-        # Extract age if mentioned
-        if session.get('user_age') is None:
-            import re
-            age_match = re.search(r'\b(\d{1,2})\b', user_message)
-            if age_match:
-                age = int(age_match.group(1))
-                if 10 <= age <= 100:  # Reasonable age range
-                    session['user_age'] = str(age)
-                    session.modified = True
-        
-        # Build chat history string (like in your original code)
-        chat_history_str = ""
-        for entry in session['chat_history']:
-            chat_history_str += f"You: {entry['user']}\n"
-            chat_history_str += f"AI Assistant: {entry['bot']}\n"
-        
-        # Get bot response using your original implementation
-        bot_response = chatbot.get_response(
+        # Get bot response using conversational memory
+        bot_response = user_chatbot.get_response(
             user_question=user_message,
-            chat_history=chat_history_str,
-            user_age=session.get('user_age', '25')
+            session_data=session
         )
         
-        # Store in session history (like your original chat_history tracking)
+        # Update session age if extracted
+        if bot_response.get('age'):
+            session['user_age'] = bot_response['age']
+        
+        # Store in session history for UI purposes
         session['chat_history'].append({
             'user': user_message,
             'bot': bot_response['response'],
@@ -120,9 +97,16 @@ def chat():
 
 @app.route('/clear_history', methods=['POST'])
 def clear_history():
-    """Clear chat history"""
+    """Clear chat history and conversational memory"""
     session['chat_history'] = []
     session['user_age'] = None
+    
+    # Clear conversational memory if chatbot instance exists
+    if 'session_id' in session and session['session_id'] in chatbot_instances:
+        chatbot_instances[session['session_id']].clear_memory()
+        # Optionally remove the instance to free memory
+        del chatbot_instances[session['session_id']]
+    
     session.modified = True
     return jsonify({'status': 'success', 'message': 'Chat history cleared'})
 
