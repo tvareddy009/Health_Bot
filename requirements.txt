@@ -1,0 +1,44 @@
+# --- Web & server ---
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+gunicorn>=22,<24
+python-dotenv>=1.0
+
+# --- HTTP & utils ---
+requests>=2.32,<3
+cachetools>=5.3,<6
+
+# --- Data & imaging ---
+numpy>=1.26,<3
+pandas>=2.2,<3
+Pillow>=10,<12
+
+# --- LLM SDK ---
+openai>=1.40,<2
+
+# --- OCR (Python side; install Tesseract via Homebrew) ---
+pytesseract>=0.3.10,<0.4
+opencv-python>=4.9,<5
+
+# --- PDF text extraction ---
+pymupdf>=1.24,<1.25    # import name is "fitz" (pin avoids mac wheel hiccups)
+
+# --- NLP ---
+
+# If you use the transformer pipeline, uncomment the next line instead:
+# spacy[transformers]>=3.7,<3.8
+
+# Web
+Flask>=3,<4
+gunicorn>=22,<24
+python-dotenv>=1.0,<2
+
+# LLM + integrations
+openai>=1.40,<2
+langchain>=0.3,<0.4
+langchain-openai>=0.3,<0.4
+langchain-community>=0.3,<0.4
+
+# NLP
+spacy>=3.8,<3.9
+EOF
